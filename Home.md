@@ -2,26 +2,26 @@
 
 ***Attention:*** 
 
-LDAC only works when you sending audio from PulseAudio (PA play as source, your Headphone/Speaker play as sink).
-
-Cause we don't have a LDAC decoder library.
+LDAC will only work when PulseAudio is the audio source and your headphone or speaker is the output (as an audio sink) because we don't have an LDAC decoder library.
 
 ### Which codec am I using?
 **Updated on Fri, 15 Feb 2019 21:47:08 +0800 :**
 
-Simply check your pulseaudio profiles selecting menu.
+You can check the current codec in use with `pactl` that lists the sink and source codecs using the following commands:
 
-Run 
-`pactl list sinks | grep -e bluez -e a2dp_codec` or 
-`pactl list sources | grep -e bluez -e a2dp_codec` .
+```bash
+pactl list sinks | grep -e bluez -e a2dp_codec
+pactl list sources | grep -e bluez -e a2dp_codec
+```
 
-### Can I choose codec ?
+### Can I choose the codec to use?
 **Updated on Fri, 15 Feb 2019 21:47:08 +0800 :**
 
 Yes.
-1. Build&Install the latest pulseaudio-modules-bt from git.
-2. Install bluez >= 5.51 / Build&Install the latest bluez from git.
-3. Edit `bluetooth.service`, append `-E` to `/usr/lib/bluetoothd`; Run `systemctl daemon-reload`
+
+1. Build & install the latest pulseaudio-modules-bt from git.
+2. Install bluez >= 5.51 / Build & install the latest bluez from git.
+3. Edit `bluetooth.service`, append `-E` to `/usr/lib/bluetoothd`; Run `systemctl daemon-reload` to implement the changes.
 ```ini
 # /usr/lib/systemd/system/bluetooth.service
 [Unit]
@@ -48,10 +48,10 @@ WantedBy=bluetooth.target
 5. Select codec profile in PA device/card profiles menu (Or, use command `pactl set-card-profile`)
 
 ------
-No, A2DP codec is chosen by bluez. Though the order of codecs is declared in this module, it is arranged by quality of codec(LDAC > APTX HD > APTX > SBC). It means if your device support APTX,LDAC,SBC, bluez will choose LDAC codec as primary codec.
+No, A2DP codec is chosen by bluez. Though the order of codecs is declared in this module, it is arranged by quality of codec(LDAC > APTX HD > APTX > SBC). It means if your device support APTX, LDAC and SBC, bluez will choose LDAC codec as primary codec.
 
+### Bitrate of LDAC
 
-### Bitrate of LDAC 
 |abrQualityModeID|LDAC encoding quality ⬇ \| Input PCM frequency ➡|48khz, 96khz|44.1khz, 88.2khz|
 |---:|---|---|---|
 |0|High Quality|990kbps|909kbps|
@@ -60,13 +60,15 @@ No, A2DP codec is chosen by bluez. Though the order of codecs is declared in thi
 |3|(ABR only)|396kbps|363kbps|
 |4|Mobile use Quality|330kbps|303kbps|
 
-LDAC Adaptive Bit Rate (ABR) mode detect the transmission quality and choosing LDAC encode quality as higher as possible.
+LDAC Adaptive Bit Rate (ABR) mode detects the transmission/signal quality and chooses the highest LDAC encoding quality possible.
 
 ### Are there any plans to upstream this into Pulseaudio?
+
 No. Check [#1](https://github.com/EHfive/pulseaudio-modules-bt/issues/1#issuecomment-446947961).
 
 ------
-There still have several works to do. I will post all changes to PA after that. 
+They have remaining work to do before I can post all changes to PulseAudio.
 
 Legacy:
-Sure，but I will wait Pali Rohár who at work on adding APTX support for Pulseaudio. You can check it at pulseaudio-discuss maillist . I will not join discussion about LDAC before they have a final solution about how multiply codec in pulseaudio mixed up. And my poor English is also a barrier.
+
+I will wait for Pali Rohár who is working on adding APTX support into Pulseaudio. You can check on the progress in the pulseaudio-discuss maillist. I will not join the discussion about LDAC before they have decided on a solution regarding how to incorporate the codec into Pulseaudio. My poor English is also a barrier.
